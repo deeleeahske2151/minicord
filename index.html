@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minicord</title>
+<link rel="icon" href="icon.ico">
+<meta name="claude:search" content="A 2015-style light-theme chat app called Minicord. Sign up, pick a profile picture, create servers, share invite links and post messages and still images. Everything is saved in your own browser.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{font:14px "Open Sans","Helvetica Neue",Arial,sans-serif;background:#fff;color:#737f8d}
+input,button{font:inherit}
+input[type=text],input[type=password]{width:100%;padding:9px;border:1px solid #ccd1d6;border-radius:3px;color:#333;background:#fff}
+button{cursor:pointer;border:0;border-radius:3px;padding:9px 14px;background:#7289da;color:#fff}
+button.q{background:none;color:#7289da;padding:6px}
+label{display:block;margin:10px 0 4px;font-size:12px}
+.pfp{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #d5d8dc;flex:none;display:block}
+.center{min-height:100%;display:grid;place-items:center;background:#eceef0;padding:16px}
+.box{background:#fff;border-radius:5px;padding:24px;width:min(360px,100%);box-shadow:0 2px 12px #0002}
+.box h1,.box h2{color:#4f545c;margin:0 0 8px;font-weight:600}
+.check{display:flex;gap:6px;align-items:center;font-size:11px}
+.err{color:#d04040;font-size:12px;min-height:18px;margin:6px 0}
+#app{display:flex;height:100%;overflow:hidden}
+#rail{width:70px;background:#2e3136;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:auto;flex:none}
+#rail button{width:46px;height:46px;border-radius:50%;background:#474b53;padding:0;overflow:hidden;flex:none}
+#rail button.on{border-radius:14px;background:#7289da}
+#rail img{width:100%;height:100%;object-fit:cover}
+#side{width:200px;background:#35393e;color:#96989d;display:flex;flex-direction:column;flex:none}
+#side h3{color:#fff;font-size:14px;margin:0;padding:14px;border-bottom:1px solid #0003}
+#side .mid{flex:1;padding:8px;overflow:auto}
+#side .mid button{display:block;width:100%;text-align:left;background:none;color:inherit}
+#side .mid .chan{background:#42464d;color:#fff;padding:7px 10px;border-radius:3px}
+#me{display:flex;align-items:center;gap:8px;padding:9px;background:#2e3136;color:#fff}
+#me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#log{flex:1;overflow:auto;padding:0 20px}
+.msg{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #eceef0;overflow-wrap:anywhere}
+.msg b{color:#4f545c;font-weight:600}.msg small{color:#aaa;margin-left:8px}
+.msg img.att{display:block;max-width:min(400px,100%);max-height:300px;margin-top:6px}
+#bar{display:flex;gap:8px;margin:12px 20px;align-items:center}
+#members{width:190px;background:#f3f3f3;padding:10px;overflow:auto;flex:none}
+#members div{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#members .pfp{width:30px;height:30px}
+#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:5}
+#modal .box{max-height:100%;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0}.row span{flex:1}
+#bar{border:1px solid #ccd1d6;border-radius:4px;padding:5px}#bar input[type=text]{border:0}
+#side .mid .cat{font-size:11px;font-weight:700;margin:14px 4px 4px}#side .mid button.chan{background:#42464d;color:#fff}
+#voice{background:#2e3136;padding:8px;border-bottom:1px solid #0005;color:#43b581}#voice button{padding:4px 8px;margin:4px 4px 0 0;font-size:12px}
+.talk .pfp{border:2px solid #43b581}.who{display:flex;gap:6px;align-items:center;padding:2px 14px}.who .pfp{width:22px;height:22px}
+.click{cursor:pointer}select{width:100%;padding:8px}
+#disc{flex:1;overflow:auto;padding:20px}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{border:1px solid #dcdfe3;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.card .ban{height:120px;background:#7289da center/cover}.card div.in{padding:0 16px 16px;flex:1}.card .pfp{width:52px;height:52px;border-radius:14px;margin-top:-26px}
+#rail button,#rail button.on{border-radius:14px}
+#side{width:220px;position:relative}#side h3{cursor:pointer;margin:4px;border:0;border-radius:6px;padding:10px}
+#menu{position:absolute;top:48px;left:8px;right:8px;background:#fff;border-radius:6px;padding:6px;box-shadow:0 4px 14px #0006;z-index:3}#menu button{display:block;width:100%;text-align:left;background:none;color:#222}
+#side h3:hover,#side .mid button:hover,#side .mid button.chan:hover,#menu button:hover{background:#0004;border-radius:6px}
+#rail button:hover{filter:brightness(.75)}#members .click:hover{background:#0002;border-radius:6px}
+#me{background:#e8e9eb;color:#111;gap:2px;padding:6px}#me .pfp{width:32px;height:32px}#me .name{flex:1;min-width:0;display:flex;gap:6px;align-items:center;padding:3px;border-radius:6px;cursor:pointer}
+#me button{background:none;color:#000;padding:0;width:30px;height:32px;font-size:17px;border-radius:6px;flex:none}#me button.gear{font-size:24px}#me button:hover,#me .name:hover{background:#0003}
+#me button.off{text-decoration:line-through 3px #d04040;background:#d0404033}
+#log{display:flex;flex-direction:column}#log>*{flex:none}#log>:first-child{margin-top:auto}
+.msg{border:0;padding:8px 0}.msg.gap{border-top:1px solid #dcdfe3;margin-top:8px;padding-top:16px}
+#bar #up{background:none;color:#737f8d;border:1px solid #aab0b6;padding:3px 9px}
+#pend{margin:8px 20px 0}#pend img{max-height:100px;max-width:200px;vertical-align:top;border:1px solid #ccd1d6}
+#me{background:#2e3136;color:#fff}#me button{color:#dcddde}#me button:hover,#me .name:hover{background:#000}
+.av{position:relative;display:inline-block}#me .av{flex:none;overflow:visible}
+.dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#000}.dot.online{background:#43b581}.dot.idle{background:#faa61a}.dot.dnd{background:#f04747}
+#rail button{border-radius:50%}#rail button.on{border-radius:14px}#rail button:last-child{margin-top:auto;font-size:24px}#rail .pfp{width:100%;height:100%;border:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+header{padding:14px 20px;border-bottom:1px solid #e3e5e8;color:#2e3136;font-weight:700;font-size:16px}
+#side h3{display:flex;justify-content:space-between}#side .mid .cat{display:flex;justify-content:space-between;text-transform:uppercase}
+#members small{display:block;font-size:11px;color:#8a9099}#members p{font-size:11px;font-weight:700}
+#side.light{background:#f3f4f5;color:#4f545c}#side.light .mid button{color:#4f545c;padding:7px}#side.light .mid button.chan{background:#dcdfe3;color:#111}#side.light .mid button:hover{background:#0001}
+.tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tabs button{background:none;color:#4f545c;padding:5px 10px}.tabs button.on{background:#e3e5e8}.tabs button.add{background:#5865f2;color:#fff}
+#log.fl>:first-child{margin-top:16px;margin-bottom:auto}.frow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3e5e8}.frow>span:nth-child(2){flex:1;min-width:0}.frow b{color:#2e3136}.frow small{display:block}button.round{background:#eceef0;color:#4f545c;border-radius:50%;width:36px;height:36px;padding:0}
+#side .mid button.dmp[hidden]{display:none}
+#rail button,#rail button.on{border-radius:50%!important}
+button,input[type=text],input[type=password],select,#side h3,#side .mid button,#side .mid button:hover,#menu button,#members .click,#me .name,#me button{border-radius:999px!important}
+.card .pfp,#bar{border-radius:999px!important}input[type=color]{border-radius:50%}
+#side .mid button.dmp:not([hidden]){display:flex;gap:8px;align-items:center}#members .click{padding:4px}
+#pop{position:fixed;right:min(196px,calc(100% - 248px));width:240px;max-height:calc(100% - 16px);overflow:auto;background:#fff;border-radius:6px;box-shadow:0 4px 18px #0004;z-index:4}
+.ph{display:flex;justify-content:space-between;padding:12px 14px;background:#7289da;color:#fff;font-weight:700;text-transform:uppercase}.pb{padding:10px}.pb input[type=range]{width:100%}
+#pop button{display:block;width:100%;margin-top:6px;background:#fff;color:#737f8d;border:1px solid #dcdfe3;border-radius:4px!important}#pop button.red{color:#f04747}#pop button:hover{background:#f3f4f5}
+@media(max-width:700px){#members{display:none}#side{width:140px}#rail{width:56px}}
+</style>
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+let db={users:{},servers:{}},me=null,cur=null,mode="up";
+try{["cord","cordMe","minicord"].forEach(k=>localStorage.removeItem(k));if(!localStorage.minicord2){localStorage.removeItem("cordMe");sessionStorage.removeItem("cordMe")}db=JSON.parse(localStorage.minicord2)||db}catch(e){}
+try{me=sessionStorage.cordMe||localStorage.cordMe||null}catch(e){}
+function save(){try{localStorage.minicord2=JSON.stringify(db);return true}catch(e){alertBox("Browser storage is full or blocked, so that change won’t be kept. Try a smaller image.");return false}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const BLANK="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#fff"/></svg>');
+const pic=u=>`<img class="pfp" alt="" src="${u&&u.pfp||BLANK}">`;
+const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x%10).join("");
+function taken(n,skip){n=n.trim().toLowerCase();return !!n&&Object.entries(db.users).some(([k,v])=>k!==skip&&(v.name.toLowerCase()===n||v.display.toLowerCase()===n))}
+function newName(){let n;do n="cord"+BigInt(rand(16));while(Object.values(db.users).some(u=>u.name===n));return n}
+async function hash(s){if(!crypto.subtle)return btoa(encodeURIComponent(s));const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).join(".")}
+function readImage(file,max){return new Promise((ok,no)=>{
+ if(!file||!["image/png","image/jpeg","image/webp"].includes(file.type))return no("Use a PNG, JPG or WebP image. GIFs aren’t allowed.");
+ const i=new Image,url=URL.createObjectURL(file);
+ i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/webp",.8))};
+ i.onerror=()=>no("That image couldn’t be read.");i.src=url})}
+function modal(html){$("#mbox").innerHTML=html+'<p class="err" id="merr"></p><button class="q" onclick="shut()">Close</button>';$("#modal").style.display="grid"}
+const shut=()=>$("#modal").style.display="none";
+const alertBox=t=>modal(`<p>${esc(t)}</p>`);
+function setMe(id,stay){me=id;try{delete localStorage.cordMe;delete sessionStorage.cordMe;if(id)(stay?localStorage:sessionStorage).cordMe=id}catch(e){}}
+
+function auth(){const up=mode==="up";$("#root").innerHTML=`<div class="center"><form class="box" id="f"><h1>Minicord</h1><div>${up?"Create an account":"Welcome back"}</div>
+<label for="u">Username</label><input type="text" id="u" maxlength="32" placeholder="${up?"Leave empty for a random cord name":""}">
+<label for="p">Password</label><input type="password" id="p" required minlength="4">
+<label class="check"><input type="checkbox" id="stay"> Stay logged in forever</label>
+<div class="err" id="err"></div><button style="width:100%">${up?"Sign up":"Log in"}</button>
+<button type="button" class="q" id="sw">${up?"I already have an account":"Create an account"}</button>
+<p style="font-size:11px">Saved only in this browser. Don’t use a real password.</p></form></div>`;
+$("#sw").onclick=()=>{mode=up?"in":"up";auth()};
+$("#f").onsubmit=async e=>{e.preventDefault();try{db=JSON.parse(localStorage.minicord2)||db}catch(e){}
+const typed=$("#u").value.trim(),h=await hash($("#p").value),stay=$("#stay").checked;
+ let id=Object.keys(db.users).find(k=>db.users[k].name.toLowerCase()===typed.toLowerCase());
+ if(up){if(id||taken(typed))return $("#err").textContent="That name is taken.";const name=typed||newName();id="u"+rand(12);db.users[id]={name,display:name,pass:h,pfp:""};save()}
+ else if(!id||db.users[id].pass!==h)return $("#err").textContent="Wrong username or password.";
+ setMe(id,stay);cur=null;app()}}
+
+function app(){const u=db.users[me];if(!u){setMe(null);return auth()}
+const mine=Object.entries(db.servers).filter(([,s])=>s.members.includes(me));
+if(!mine.some(([k])=>k===cur))cur=mine[0]?.[0]||null;const s=db.servers[cur];
+$("#root").innerHTML=`<div id="app"><nav id="rail">${mine.map(([k,v])=>`<button class="${k===cur?"on":""}" data-s="${k}" title="${esc(v.name)}">${v.pfp?`<img src="${v.pfp}" alt="">`:esc(v.name.slice(0,2))}</button>`).join("")}<button onclick="addServer()" title="Add a server">+</button></nav>
+<div id="side"><h3>${s?esc(s.name):"No server"}</h3><div class="mid">${s?`<div class="chan"># general</div><button onclick="invite()">Invite people</button>${s.owner===me?'<button onclick="serverSettings()">Server settings</button>':""}`:""}<button onclick="discover()">Discover and join</button></div>
+<div id="me">${pic(u)}<span title="@${esc(u.name)}">${esc(u.display)}</span><button class="q" onclick="settings()" title="User settings">⚙</button></div></div>
+<main><div id="log">${s?s.msgs.map(m=>{const a=db.users[m.by];return `<div class="msg">${pic(a)}<div><b>${esc(a.display)}</b><small>${new Date(m.t).toLocaleString()}</small><div>${esc(m.text)}</div>${m.img?`<img class="att" src="${m.img}" alt="Attached image">`:""}</div></div>`}).join(""):'<p style="text-align:center;margin-top:30vh">No friends or servers yet.<br><br><button onclick="addServer()">Create a server</button></p>'}</div>
+${s?'<form id="bar"><button type="button" id="up" title="Send an image">⇪</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden><input type="text" id="text" maxlength="2000" placeholder="Chat in general..." aria-label="Message" autocomplete="off"></form>':""}</main>
+${s?`<aside id="members">${s.members.map(k=>`<div>${pic(db.users[k])}<span>${esc(db.users[k].display)}</span></div>`).join("")}</aside>`:""}</div>`;
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;app()});
+if(!s)return;$("#log").scrollTop=1e9;
+const post=(text,img)=>{s.msgs.push({by:me,t:Date.now(),text,img});if(!save())s.msgs.pop();else{app();$("#text").focus()}};
+$("#bar").onsubmit=e=>{e.preventDefault();const t=$("#text").value.trim();if(t)post(t)};
+$("#up").onclick=()=>$("#file").click();
+$("#file").onchange=e=>readImage(e.target.files[0],800).then(i=>post("",i),alertBox)}
+
+function addServer(){modal(`<h2>Create a server</h2><label>Server name</label><input type="text" id="sn" maxlength="50"><label>Server picture</label><input type="file" id="sp" accept="image/png,image/jpeg,image/webp"><label class="check"><input type="checkbox" id="sd"> Make it discoverable</label><p><button id="go">Create server</button></p>`);
+$("#go").onclick=async()=>{const name=$("#sn").value.trim();if(!name)return $("#merr").textContent="Give your server a name.";
+ try{const f=$("#sp").files[0],pfp=f?await readImage(f,128):"",code=(name.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,20)||"server")+rand(8);
+ db.servers[code]={name,pfp,open:$("#sd").checked,owner:me,members:[me],msgs:[]};save();cur=code;shut();app()}catch(e){$("#merr").textContent=e}}}
+function serverSettings(){const s=db.servers[cur];modal(`<h2>Server settings</h2><label>Server name</label><input type="text" id="sn" maxlength="50" value="${esc(s.name)}"><label>Server picture</label><input type="file" id="sp" accept="image/png,image/jpeg,image/webp"><label class="check"><input type="checkbox" id="sd" ${s.open?"checked":""}> Make it discoverable</label><p><button id="go">Save changes</button></p>`);
+$("#go").onclick=async()=>{try{const f=$("#sp").files[0];if(f)s.pfp=await readImage(f,128);s.name=$("#sn").value.trim()||s.name;s.open=$("#sd").checked;save();shut();app()}catch(e){$("#merr").textContent=e}}}
+function invite(){modal(`<h2>Invite people</h2><input type="text" id="link" readonly value="example.gg/${cur}"><p><button id="cp">Copy link</button></p>`);
+$("#cp").onclick=()=>{$("#link").select();try{document.execCommand("copy");$("#merr").textContent="Link copied."}catch(e){}}}
+function join(k){const s=db.servers[k];if(!s)return $("#merr").textContent="No server has that invite in this browser.";if(!s.members.includes(me))s.members.push(me);save();cur=k;shut();app()}
+function discover(){const l=Object.entries(db.servers).filter(([,s])=>s.open&&!s.members.includes(me));
+modal(`<h2>Discover and join</h2>${l.map(([k,s])=>`<div class="row"><span>${esc(s.name)} (${s.members.length})</span><button onclick="join('${k}')">Join</button></div>`).join("")||"<p>No discoverable servers to join yet.</p>"}<label>Invite link</label><input type="text" id="inv" placeholder="example.gg/yourserver12345678"><p><button onclick="join($('#inv').value.trim().split('/').pop())">Join with link</button></p>`)}
+function settings(){const u=db.users[me];modal(`<h2>User settings</h2>${pic(u)}<label>Profile picture</label><input type="file" id="pf" accept="image/png,image/jpeg,image/webp"><label>Display name</label><input type="text" id="dn" maxlength="32" value="${esc(u.display)}"><label>Username</label><input type="text" id="un" maxlength="32" value="${esc(u.name)}"><p><button id="go">Save changes</button> <button class="q" id="out">Log out</button></p>`);
+$("#out").onclick=()=>{db.users[me].on=false;save();leave();setMe(null);mode="in";shut();auth()};
+$("#go").onclick=async()=>{const n=$("#un").value.trim();if(!n)return $("#merr").textContent="Enter a username.";
+ const d=val("#dn")||n;if(taken(n,me)||taken(d,me))return $("#merr").textContent="That username or display name is taken.";
+ try{const f=$("#pf").files[0];if(f)u.pfp=await readImage(f,128);u.name=n;u.display=$("#dn").value.trim()||n;save();shut();app()}catch(e){$("#merr").textContent=e}}}
+let view="chat",chan=null,vc=null;
+const val=s=>$(s).value.trim();
+function fix(s){s.ch||=[{id:"g",name:"general",cat:"Text channels",type:"text"},{id:"v",name:"Voice Call",cat:"Voice channels",type:"voice"}];s.ch.forEach(c=>{if(c.name==="Lounge")c.name="Voice Call"});s.roles||=[];s.mr||={};s.bans||=[];s.to||={};s.created||=Date.now()}
+const isAdmin=(s,id)=>s.owner===id||(s.mr[id]||[]).some(r=>s.roles.find(x=>x.id===r)?.admin);
+const color=(s,id)=>s.roles.find(r=>(s.mr[id]||[]).includes(r.id))?.color||"#4f545c";
+const timed=s=>s.to[me]>Date.now();
+function done(){save();shut();app()}
+var ftab="online";
+const has=(id,k,x)=>(db.users[id][k]||[]).includes(x);
+const put=(id,k,x,on)=>{const u=db.users[id];u[k]=(u[k]||[]).filter(y=>y!==x);if(on)u[k].push(x)};
+function addFriend(id){if(id===me||has(me,"friends",id))return;if(has(me,"reqs",id))return accept(id);put(id,"reqs",me,true);done()}
+function accept(id){put(me,"friends",id,true);put(id,"friends",me,true);put(me,"reqs",id);put(id,"reqs",me);done()}
+function ignore(who,from){put(who,"reqs",from);done()}
+function unfriend(id){put(me,"friends",id);put(id,"friends",me);done()}
+function addByName(){const n=val("#fn").toLowerCase(),id=Object.keys(db.users).find(k=>db.users[k].name.toLowerCase()===n);if(!id||id===me)return alertBox("No other account with that username in this browser.");if(has(me,"friends",id))return alertBox("You’re already friends.");const back=has(me,"reqs",id);addFriend(id);if(!back)alertBox("Friend request sent.")}
+function friendMenu(id){modal(`${av(db.users[id])}<h2>${esc(db.users[id].display)}</h2><p><button onclick="unfriend('${id}')">Remove friend</button></p>`)}
+function friends(){const tab=(k,t)=>`<button class="${ftab===k?"on":""}" onclick="ftab='${k}';app()">${t}</button>`;
+$("main").innerHTML=`<header class="tabs">${ico("friends")} Friends ${tab("online","Online")}${tab("all","All")}${tab("pending","Pending")}<button class="add" onclick="ftab='add';app()">Add Friend</button></header><div id="log" class="fl"></div>`;
+if(ftab==="add")return $("#log").innerHTML='<div><h2>Add friend</h2><input type="text" id="fn" placeholder="Enter their username"><p><button onclick="addByName()">Send friend request</button></p></div>';
+$("#log").innerHTML='<div><input type="text" id="fq" placeholder="Search" aria-label="Search friends"><div id="fr"></div></div>';$("#fq").oninput=rows;rows()}
+function rows(){const q=val("#fq").toLowerCase(),row=(id,extra,btns)=>`<div class="frow">${av(db.users[id])}<span><b>${esc(db.users[id].display)}</b>${extra}</span>${btns}</div>`;
+let ids,draw;if(ftab==="pending"){const inc=db.users[me].reqs||[],out=Object.keys(db.users).filter(k=>has(k,"reqs",me));ids=[...inc,...out];draw=id=>inc.includes(id)?row(id,"<small>Incoming request</small>",`<button onclick="accept('${id}')">Accept</button><button class="q" onclick="ignore(me,'${id}')">Ignore</button>`):row(id,"<small>Request sent</small>",`<button class="q" onclick="ignore('${id}',me)">Cancel</button>`)}
+else{ids=(db.users[me].friends||[]).filter(id=>ftab==="all"||stat(db.users[id])!=="offline");draw=id=>row(id,sub(db.users[id])||`<small>${stat(db.users[id])}</small>`,`<button class="round" onclick="openDM('${id}')" title="Message">${ico("chat")}</button><button class="round" onclick="friendMenu('${id}')" title="More">${ico("dots")}</button>`)}
+ids=ids.filter(id=>db.users[id]&&db.users[id].display.toLowerCase().includes(q));
+$("#fr").innerHTML=`<p><b>${{online:"Online",all:"All friends",pending:"Pending"}[ftab]} — ${ids.length}</b></p>`+ids.map(draw).join("")}
+const P={friends:"M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6",chat:"M4 5h16v11H10l-5 4v-4H4z",dots:"M12 5h.01M12 12h.01M12 19h.01",menu:"M4 6h16M4 12h16M4 18h16",mic:"M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3",phones:"M4 18v-6a8 8 0 0 1 16 0v6M4 14h3v6H4zM17 14h3v6h-3z",gear:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",compass:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15 9l-2 4-4 2 2-4z",up:"M4 4h16v16H4zM12 17V8M8 11l4-4 4 4"};
+const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const sub=u=>stat(u)==="offline"?"":(u.game?`<small>Playing <b>${esc(u.game)}</b></small>`:"")+(u.note?`<small>${esc(u.note)}</small>`:"");
+function saveNote(){const u=db.users[me];u.note=val("#note");u.game=val("#game");done()}
+function openDM(id){view="dm";dmWith=id;shut();app()}
+var dmWith=null;
+function dmView(u,rail){db.dms||={};
+const people=(u.friends||[]).filter(id=>db.users[id]);
+const o=people.includes(dmWith)?db.users[dmWith]:null,key=o?[me,dmWith].sort().join("|"):"",msgs=db.dms[key]||[];
+$("#root").innerHTML=`<div id="app">${rail}<div id="side" class="light"><div class="mid"><input type="text" placeholder="Find or start a conversation" aria-label="Find a conversation" oninput="document.querySelectorAll('.dmp').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(this.value.toLowerCase()))"><button class="${o?"":"chan"}" onclick="dmWith=null;app()">${ico("friends")} Friends</button><div class="cat">Direct messages<span class="click" onclick="dmWith=null;ftab='add';app()">+</span></div>${people.map(k=>`<button class="dmp ${k===dmWith?"chan":""}" onclick="openDM('${k}')">${av(db.users[k])} ${esc(db.users[k].display)}</button>`).join("")||"<p>No friends yet.</p>"}</div>${vc?'<div id="voice">Voice connected <button onclick="leave();app()">Leave</button></div>':""}<div id="me"><div class="name" onclick="statusMenu()">${av(u)}<span>${esc(u.display)}</span></div><button class="${muted?"off":""}" onclick="mute()" title="Mute">${ico("mic")}</button><button class="${deaf?"off":""}" onclick="deafen()" title="Deafen">${ico("phones")}</button><button onclick="settings()" title="User settings">${ico("gear")}</button></div></div>
+<main>${o?`<header>@ ${esc(o.display)}</header>`:""}<div id="log">${o?msgs.map(m=>`<div class="msg">${pic(db.users[m.by])}<div><b>${esc(db.users[m.by].display)}</b><small>${new Date(m.t).toLocaleString()}</small><div>${esc(m.text)}</div>${m.img?`<img class="att" src="${m.img}" alt="Attached image">`:""}</div></div>`).join(""):'<p style="text-align:center;margin-bottom:40vh">Pick someone to message.</p>'}</div>
+${o?`<form id="bar"><button type="button" id="up" title="Send an image"></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden><input type="text" id="text" maxlength="2000" placeholder="Message @${esc(o.display)}" aria-label="Message" autocomplete="off"></form>`:""}</main></div>`;
+if(!o)return friends();$("#log").scrollTop=1e9;if(pendCh!==key){pend="";pendCh=key}
+$("#bar").insertAdjacentHTML("beforebegin",'<div id="pend"></div>');showPend();
+$("#bar").onsubmit=e=>{e.preventDefault();const text=val("#text");if(!text&&!pend)return;(db.dms[key]||=[]).push({by:me,t:Date.now(),text,img:pend});if(!save())return db.dms[key].pop();pend="";play("dm");app();$("#text").focus()};
+$("#up").onclick=()=>$("#file").click();
+$("#file").onchange=e=>readImage(e.target.files[0],800).then(i=>{pend=i;showPend()},alertBox)}
+const stat=u=>u&&u.on?u.status||"online":"offline";
+const av=u=>`<span class="av">${pic(u)}<i class="dot ${stat(u)}" title="${stat(u)}"></i></span>`;
+function statusMenu(){modal("<h2>Set your status</h2>"+[["online","Online"],["idle","Idle"],["dnd","Do not disturb"],["offline","Offline (invisible)"]].map(([k,t])=>`<div class="row"><i class="dot ${k}" style="position:static"></i><span>${t}</span><button onclick="setStatus('${k}')">Choose</button></div>`).join("")+`<label>Custom status</label><input type="text" id="note" maxlength="60" value="${esc(db.users[me].note||"")}"><label>Playing (game name)</label><input type="text" id="game" maxlength="40" placeholder="MINECRAFT" value="${esc(db.users[me].game||"")}"><p><button onclick="saveNote()">Save status</button></p>`)}
+function setStatus(k){db.users[me].status=k;done()}
+onpagehide=()=>{if(db.users[me]){db.users[me].on=false;save()}};
+onpageshow=e=>{if(e.persisted&&me)app()};
+function app(){const u=db.users[me];if(!u){setMe(null);return auth()}
+if(!u.on){u.on=true;save()}
+Object.values(db.servers).forEach(fix);
+const mine=Object.entries(db.servers).filter(([,s])=>s.members.includes(me));
+if(!mine.some(([k])=>k===cur))cur=mine[0]?.[0]||null;const s=db.servers[cur];
+if(vc&&(!db.servers[vc.sid]?.members.includes(me)||!db.servers[vc.sid].ch.some(c=>c.id===vc.ch)||timed(db.servers[vc.sid])))leave();
+applyMic();
+const texts=s?s.ch.filter(c=>c.type==="text"):[],c=texts.find(x=>x.id===chan)||texts[0];chan=c?.id;
+const rail=`<nav id="rail"><button class="${view==="dm"?"on":""}" onclick="view='dm';app()" title="Direct messages">${pic(u)}</button>${mine.map(([k,v])=>`<button class="${k===cur&&view==="chat"?"on":""}" onclick="openServer('${k}')" title="${esc(v.name)}">${v.pfp?`<img src="${v.pfp}" alt="">`:esc(v.name.slice(0,2))}</button>`).join("")}<button onclick="discover()" title="Discover servers">${ico("compass")}</button><button onclick="addServer()" title="Add a server">+</button></nav>`;
+if(view==="disc"){$("#root").innerHTML=`<div id="app">${rail}<div id="disc"><h2>Discover new servers</h2><input type="text" id="q" placeholder="Search" aria-label="Search servers"><p><button onclick="joinBox()">Join with invite link</button></p><div id="cards"></div></div></div>`;$("#q").oninput=cards;return cards()}
+if(view==="dm")return dmView(u,rail);
+const cats=s?[...new Set(s.ch.map(x=>x.cat))]:[];
+const list=cats.map(t=>`<div class="cat">${esc(t)}${isAdmin(s,me)?'<span class="click" onclick="serverSettings()">+</span>':""}</div>`+s.ch.filter(x=>x.cat===t).map(x=>{const inV=vc&&vc.sid===cur&&vc.ch===x.id;return `<button class="${x.id===chan?"chan":""}" onclick="${x.type==="text"?"openChan":"joinVoice"}('${x.id}')">${x.type==="text"?"# ":""}${esc(x.name)}${x.lock?" 🔒":""}</button>`+(inV?`<div class="who" id="talker">${pic(u)}${esc(u.display)}${vc.muted?" 🔇":""}</div>`:"")}).join("")).join("");
+$("#root").innerHTML=`<div id="app">${rail}<div id="side"><h3 onclick="const m=$('#menu');if(m)m.hidden=!m.hidden">${s?esc(s.name)+ico("menu"):"No server"}</h3>${s?`<div id="menu" hidden>${isAdmin(s,me)?'<button onclick="serverSettings()">Server settings</button>':""}<button onclick="invite()">Invite people</button></div>`:""}<div class="mid">${s?`<button onclick="invite()">Invite people</button>${list}`:""}</div>
+${vc?`<div id="voice">Voice connected<br><button onclick="hear()">${vc.hear?"Stop mic test":"Hear myself"}</button><button onclick="leave();app()">Leave</button></div>`:""}
+<div id="me"><div class="name" onclick="statusMenu()" title="@${esc(u.name)}">${av(u)}<span>${esc(u.display)}</span></div><button class="${muted?"off":""}" onclick="mute()" title="Mute">${ico("mic")}</button><button class="${deaf?"off":""}" onclick="deafen()" title="Deafen">${ico("phones")}</button><button class="gear" onclick="settings()" title="User settings">${ico("gear")}</button></div></div>
+<main>${c?`<header># ${esc(c.name)}</header>`:""}<div id="log">${!s?'<p style="text-align:center;margin-top:30vh">No friends or servers yet.<br><br><button onclick="addServer()">Create a server</button></p>':s.msgs.filter(m=>(m.ch||"g")===chan).map((m,i,l)=>{const a=db.users[m.by];return `<div class="msg${i&&m.t-l[i-1].t>3e5?" gap":""}"><span class="click" onclick="profile('${m.by}')">${pic(a)}</span><div><b style="color:${color(s,m.by)}">${esc(a.display)}</b><small>${new Date(m.t).toLocaleString()}</small><div>${esc(m.text)}</div>${m.img?`<img class="att" src="${m.img}" alt="Attached image">`:""}</div></div>`}).join("")}</div>
+${c?`<form id="bar"><button type="button" id="up" title="Send an image">⇪</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden><input type="text" id="text" maxlength="2000" placeholder="Chat in ${esc(c.name)}..." aria-label="Message" autocomplete="off"></form>`:""}</main>
+${s?`<aside id="members"><p>MEMBERS</p>${s.members.map(k=>`<div class="click" onclick="profile('${k}')">${av(db.users[k])}<span style="color:${color(s,k)}">${esc(db.users[k].display)}${sub(db.users[k])}</span></div>`).join("")}</aside>`:""}</div>`;
+if(!c)return;$("#log").scrollTop=1e9;
+if(pendCh!==cur+chan){pend="";pendCh=cur+chan}
+$("#bar").insertAdjacentHTML("beforebegin",'<div id="pend"></div>');showPend();
+$("#bar").onsubmit=e=>{e.preventDefault();const text=val("#text"),img=pend;if(!text&&!img)return;if(timed(s))return alertBox("You’re timed out until "+new Date(s.to[me]).toLocaleTimeString());if(c.lock&&!isAdmin(s,me))return alertBox("Only admins can talk in this channel.");s.msgs.push({by:me,t:Date.now(),ch:chan,text,img});if(!save())return s.msgs.pop();pend="";play("dm");app();$("#text").focus()};
+$("#up").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";readImage(f,800).then(i=>{pend=i;showPend();$("#text").focus()},alertBox)}}
+var pend="",pendCh="",muted=false,deaf=false;
+function showPend(){const p=$("#pend");if(!p)return;$("#up").innerHTML=ico("up");p.innerHTML=pend?`<img src="${pend}" alt="Image ready to send"> <button type="button" onclick="pend='';showPend()">Delete</button> <button form="bar">Send</button>`:""}
+function play(n){if(deaf||vc&&db.servers[vc.sid]?.sdeaf?.[me])return;new Audio(n+".mp3").play().catch(()=>beep(n))}
+function beep(n){try{const a=new AudioContext,o=a.createOscillator(),g=a.createGain();o.frequency.value=n==="dm"?880:520;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12);o.onended=()=>a.close()}catch(e){}}
+function applyMic(){if(vc){const s=db.servers[vc.sid],d=s?.sdeaf?.[me];if(d&&vc.hear){vc.src.disconnect(vc.ctx.destination);vc.hear=false}vc.muted=muted||deaf||!!(d||s?.smute?.[me]);vc.stream.getAudioTracks()[0].enabled=!vc.muted}}
+function deafen(){deaf=!deaf;if(deaf&&vc?.hear)hear();applyMic();app()}
+function renameChan(id,el){const name=el.value.trim();if(!name)return;db.servers[cur].ch.find(c=>c.id===id).name=name;save();app()}
+function openServer(k){cur=k;view="chat";app()}
+function openChan(id){chan=id;app()}
+function discover(){view="disc";app()}
+function cards(){const q=val("#q").toLowerCase();$("#cards").innerHTML=Object.entries(db.servers).filter(([,s])=>s.open&&s.name.toLowerCase().includes(q)).sort((a,b)=>b[1].created-a[1].created).map(([k,s])=>`<div class="card"><div class="ban" style="${s.banner?`background-image:url(${s.banner})`:""}"></div><div class="in">${pic(s)}<h3>${esc(s.name)}</h3><p>${esc(s.desc||"A new server.")}</p><p>${s.members.length} member(s)</p><button onclick="join('${k}')">${s.members.includes(me)?"Open":"Join"}</button></div></div>`).join("")||"<p>No discoverable servers yet. Create one and tick “Make it discoverable”.</p>"}
+function joinBox(){modal('<h2>Join a server</h2><input type="text" id="inv" placeholder="example.gg/yourserver12345678"><p><button onclick="join(val(\'#inv\').split(\'/\').pop())">Join</button></p>')}
+function join(k){const s=db.servers[k];if(!s)return alertBox("No server has that invite in this browser.");fix(s);if(s.bans.includes(me))return alertBox("You’re banned from that server.");if(!s.members.includes(me))s.members.push(me);cur=k;view="chat";done()}
+function profile(id){const s=db.servers[cur],u=db.users[id],can=isAdmin(s,me)&&id!==me&&id!==s.owner&&(s.owner===me||!isAdmin(s,id)),here=s.members.includes(id);
+if(isAdmin(s,me)&&here)return card(id);
+modal(`${pic(u)}<h2>${esc(u.display)}</h2><p>@${esc(u.name)}</p>${sub(u)}${id!==me?`<p>${has(me,"friends",id)?`<button onclick="openDM('${id}')">Send message</button>`:`<button onclick="addFriend('${id}');shut()">Add friend</button>`}</p>`:""}${s.owner===me&&here?"<b>Roles</b>"+(s.roles.map(r=>`<label class="check"><input type="checkbox" ${(s.mr[id]||[]).includes(r.id)?"checked":""} onchange="giveRole('${id}','${r.id}',this.checked)"> ${esc(r.name)}</label>`).join("")||"<p>Make roles in Server settings.</p>"):""}${can&&here?`<p><button onclick="mod('${id}','time')">Timeout 5 min</button> <button onclick="mod('${id}','untime')">End timeout</button> <button onclick="mod('${id}','kick')">Kick</button> <button onclick="mod('${id}','ban')">Ban</button></p>`:""}`)}
+var py=80;addEventListener("pointerdown",e=>{py=e.clientY;if(!e.target.closest("#pop"))$("#pop")?.remove()},true);
+function card(id){const s=db.servers[cur],u=db.users[id],can=id!==me&&id!==s.owner&&(s.owner===me||!isAdmin(s,id));s.smute||={};s.sdeaf||={};s.vol||={};
+let p=$("#pop");if(!p){p=document.createElement("div");p.id="pop";document.body.append(p)}
+const b=(t,f,red)=>`<button class="${red?"red":""}" onclick="${f}">${t}</button>`;
+p.innerHTML=`<div class="ph"><span>${esc(u.display)}</span>${ico("mic")}</div><div class="pb"><input type="range" min="0" max="200" value="${s.vol[me+id]??100}" aria-label="User volume" onchange="db.servers[cur].vol['${me+id}']=+this.value;save()">`+
+(id===me?"":has(me,"friends",id)?b("Message",`$('#pop').remove();openDM('${id}')`):b("Add friend",`addFriend('${id}')`))+
+(can?b(s.smute[id]?"Server Unmute":"Server Mute",`flag('smute','${id}')`,1)+b(s.sdeaf[id]?"Server Undeafen":"Server Deafen",`flag('sdeaf','${id}')`,1)+b(s.to[id]>Date.now()?"End timeout":"Timeout 5 min",`mod('${id}','${s.to[id]>Date.now()?"untime":"time"}');card('${id}')`,1)+b("Kick",`$('#pop').remove();mod('${id}','kick')`,1)+b("Ban",`$('#pop').remove();mod('${id}','ban')`,1):"")+
+(s.owner===me?s.roles.map(r=>`<label class="check"><input type="checkbox" ${(s.mr[id]||[]).includes(r.id)?"checked":""} onchange="giveRole('${id}','${r.id}',this.checked)"> ${esc(r.name)}</label>`).join(""):"")+"</div>";
+p.style.top=Math.max(8,Math.min(py-20,innerHeight-p.offsetHeight-8))+"px"}
+function flag(k,id){const s=db.servers[cur];s[k][id]=!s[k][id];save();app();card(id)}
+function giveRole(id,r,on){const s=db.servers[cur],a=(s.mr[id]||[]).filter(x=>x!==r);if(on)a.push(r);s.mr[id]=a;save();app()}
+function mod(id,a){const s=db.servers[cur];if(a==="time")s.to[id]=Date.now()+3e5;else if(a==="untime")delete s.to[id];else{s.members=s.members.filter(x=>x!==id);delete s.mr[id];if(a==="ban")s.bans.push(id)}done()}
+function serverSettings(){const s=db.servers[cur],own=s.owner===me,row=(t,f)=>`<div class="row"><span>${esc(t)}</span><button class="q" onclick="${f}">Remove</button></div>`;
+modal(`<h2>Server settings</h2><label>Name</label><input type="text" id="sn" value="${esc(s.name)}"><label>Description</label><input type="text" id="de" maxlength="150" value="${esc(s.desc||"")}"><label>Picture</label><input type="file" id="sp" accept="image/png,image/jpeg,image/webp"><label>Discover banner</label><input type="file" id="sb" accept="image/png,image/jpeg,image/webp"><label class="check"><input type="checkbox" id="sd" ${s.open?"checked":""}> Make it discoverable</label><p><button onclick="saveServer()">Save changes</button></p>
+<h2>Channels</h2>${s.ch.map(c=>`<div class="row"><span>${esc(c.cat)}</span><input type="text" aria-label="Channel name" value="${esc(c.name)}" onchange="renameChan('${c.id}',this)"><button class="q" onclick="drop('ch','${c.id}')">Remove</button></div>`).join("")}<label>New channel name</label><input type="text" id="cn"><label>Category (type a new one to create it)</label><input type="text" id="cc" value="Text channels"><label>Type</label><select id="ct"><option value="text">Text</option><option value="voice">Voice</option></select><label class="check"><input type="checkbox" id="cl"> Only admins can talk</label><p><button onclick="addChan()">Add channel</button></p>
+${own?`<h2>Roles</h2>${s.roles.map(r=>row(r.name+(r.admin?" (admin)":""),`drop('roles','${r.id}')`)).join("")}<label>Role name and color</label><input type="text" id="rn"><input type="color" id="rc" value="#7289da"><label class="check"><input type="checkbox" id="ra"> Admin</label><p><button onclick="addRole()">Add role</button></p>`:""}
+<h2>Bans</h2>${s.bans.map(id=>row(db.users[id].display,`unban('${id}')`)).join("")||"<p>Nobody is banned.</p>"}`)}
+async function saveServer(){const s=db.servers[cur];try{const p=$("#sp").files[0],b=$("#sb").files[0];if(p)s.pfp=await readImage(p,128);if(b)s.banner=await readImage(b,600);s.name=val("#sn")||s.name;s.desc=val("#de");s.open=$("#sd").checked;done()}catch(e){$("#merr").textContent=e}}
+function addChan(){const name=val("#cn");if(!name)return;const type=val("#ct");db.servers[cur].ch.push({id:"c"+rand(10),name,cat:val("#cc")||"Channels",type,lock:$("#cl").checked});save();app();serverSettings()}
+function addRole(){const name=val("#rn");if(!name)return;db.servers[cur].roles.push({id:"r"+rand(10),name,color:val("#rc"),admin:$("#ra").checked});save();app();serverSettings()}
+function drop(key,id){const s=db.servers[cur];s[key]=s[key].filter(x=>x.id!==id);save();app();serverSettings()}
+function unban(id){const s=db.servers[cur];s.bans=s.bans.filter(x=>x!==id);save();serverSettings()}
+async function joinVoice(id){const s=db.servers[cur],c=s.ch.find(x=>x.id===id);if(timed(s)||c.lock&&!isAdmin(s,me))return alertBox("You can’t talk in this channel right now.");leave();
+try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),ctx=new AudioContext({latencyHint:"interactive"}),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser(),data=new Uint8Array(an.fftSize);src.connect(an);
+vc={sid:cur,ch:id,stream,ctx,src,timer:setInterval(()=>{if(!me)return leave();if(ctx.state==="suspended")ctx.resume();an.getByteTimeDomainData(data);$("#talker")?.classList.toggle("talk",!vc.muted&&data.some(v=>Math.abs(v-128)>8))},100)};applyMic();play("joinvc");app()}catch(e){alertBox("The microphone is blocked or unavailable here. Allow it in your browser, or open the page file directly.")}}
+function leave(){if(!vc)return;clearInterval(vc.timer);vc.stream.getTracks().forEach(t=>t.stop());vc.ctx.close();vc=null}
+function mute(){muted=!muted;applyMic();app()}
+function hear(){if(db.servers[vc.sid]?.sdeaf?.[me])return alertBox("You’re server deafened.");vc.hear=!vc.hear;vc.hear?vc.src.connect(vc.ctx.destination):vc.src.disconnect(vc.ctx.destination);app()}
+onstorage=()=>{if($("#modal").style.display==="grid"||!me)return;try{db=JSON.parse(localStorage.minicord2)}catch(e){return}app()};
+me?app():auth();
+</script>
+</body>
+</html>
